@@ -36,8 +36,9 @@ const UNIT_LABEL = { day: "day", week: "week", month: "month", year: "year" };
 
 function formatDate(iso) {
   return new Date(iso + "T00:00:00").toLocaleDateString(undefined, {
-    month: "short",
+    month: "long",
     day: "numeric",
+    year: "numeric",
   });
 }
 
