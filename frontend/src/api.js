@@ -133,6 +133,8 @@ export const api = {
     request("/supplements", { method: "POST", body: JSON.stringify(data) }),
   update: (id, data) =>
     request(`/supplements/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  updateSkippedDays: (id, count) =>
+    request(`/supplements/${id}`, { method: "PATCH", body: JSON.stringify({ skipped_days_count: count }) }),
   remove: (id) => request(`/supplements/${id}`, { method: "DELETE" }),
   restock: (id, newTotalDoses) => {
     const query = newTotalDoses ? `?new_total_doses=${newTotalDoses}` : "";
@@ -144,11 +146,4 @@ export const api = {
       body: JSON.stringify(source),
     }),
   removeSource: (sourceId) => request(`/sources/${sourceId}`, { method: "DELETE" }),
-  addSkippedDay: (supplementId, skippedDate) =>
-    request(`/supplements/${supplementId}/skipped-days`, {
-      method: "POST",
-      body: JSON.stringify({ date: skippedDate }),
-    }),
-  removeSkippedDay: (supplementId, skippedDayId) =>
-    request(`/supplements/${supplementId}/skipped-days/${skippedDayId}`, { method: "DELETE" }),
 };

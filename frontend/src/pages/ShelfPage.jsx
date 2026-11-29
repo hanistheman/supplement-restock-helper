@@ -63,13 +63,8 @@ export default function ShelfPage() {
     load();
   };
 
-  const handleAddSkippedDay = async (supplementId, skippedDate) => {
-    await api.addSkippedDay(supplementId, skippedDate);
-    await load();
-  };
-
-  const handleRemoveSkippedDay = async (supplementId, skippedDayId) => {
-    await api.removeSkippedDay(supplementId, skippedDayId);
+  const handleUpdateSkippedDays = async (supplementId, skippedDaysCount) => {
+    await api.updateSkippedDays(supplementId, skippedDaysCount);
     await load();
   };
 
@@ -143,8 +138,7 @@ export default function ShelfPage() {
             onRestock={handleRestock}
             onAddSource={handleAddSource}
             onRemoveSource={handleRemoveSource}
-            onAddSkippedDay={handleAddSkippedDay}
-            onRemoveSkippedDay={handleRemoveSkippedDay}
+            onUpdateSkippedDays={handleUpdateSkippedDays}
             isFiltered={supplements.length > 0 && visibleSupplements.length === 0}
           />
         </>

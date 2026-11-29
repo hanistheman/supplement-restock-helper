@@ -5,7 +5,6 @@ from datetime import date, datetime, timedelta, timezone
 import bcrypt
 from django.conf import settings
 from django.core.cache import cache
-from django.db import IntegrityError, transaction
 from django.http import HttpResponse
 from rest_framework import status
 from rest_framework.exceptions import NotFound, ValidationError
@@ -15,8 +14,8 @@ from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 from jose import jwt
 
-from .models import RefreshToken, SkippedDay, Source, Supplement, User
-from .serializers import RegisterSerializer, SkippedDaySerializer, SourceSerializer, SupplementSerializer, UserSerializer
+from .models import RefreshToken, Source, Supplement, User
+from .serializers import RegisterSerializer, SourceSerializer, SupplementSerializer, UserSerializer
 from .services import run_low_stock_check
 
 
@@ -139,7 +138,7 @@ class SupplementListView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        supplements = Supplement.objects.filter(user=request.user).prefetch_related("sources", "skipped_days")
+        supplements = Supplement.objects.filter(user=request.user).prefetch_related("sources")
         return Response(SupplementSerializer(supplements, many=True, context={"request": request}).data)
 
     def post(self, request):
@@ -151,7 +150,7 @@ class SupplementListView(APIView):
 
 def owned_supplement_or_404(supplement_id, user):
     try:
-        return Supplement.objects.prefetch_related("sources", "skipped_days").get(id=supplement_id, user=user)
+        return Supplement.objects.prefetch_related("sources").get(id=supplement_id, user=user)
     except Supplement.DoesNotExist:
         raise NotFound(f"Supplement {supplement_id} not found")
 
@@ -195,7 +194,7 @@ class RestockView(APIView):
                 return Response({"detail": "new_total_doses must be greater than 0"}, status=status.HTTP_400_BAD_REQUEST)
             supplement.total_doses = total
         supplement.start_date = date.today()
-        supplement.skipped_days.all().delete()
+        supplement.skipped_days_count = 0
         supplement.save()
         return Response(SupplementSerializer(supplement, context={"request": request}).data)
 
@@ -220,35 +219,4 @@ class SourceDetailView(APIView):
         if source is None:
             raise NotFound(f"Source {source_id} not found")
         source.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-class SkippedDayListView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def post(self, request, supplement_id):
-        supplement = owned_supplement_or_404(supplement_id, request.user)
-        serializer = SkippedDaySerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        skipped_date = serializer.validated_data["date"]
-        if skipped_date < supplement.start_date or skipped_date > date.today():
-            raise ValidationError({"date": "Skipped date must be between the supplement start date and today"})
-        try:
-            with transaction.atomic():
-                serializer.save(supplement=supplement)
-        except IntegrityError:
-            return Response({"detail": "A skipped day is already recorded for this date"}, status=status.HTTP_409_CONFLICT)
-        supplement = owned_supplement_or_404(supplement_id, request.user)
-        return Response(SupplementSerializer(supplement, context={"request": request}).data, status=status.HTTP_201_CREATED)
-
-
-class SkippedDayDetailView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def delete(self, request, supplement_id, skipped_day_id):
-        supplement = owned_supplement_or_404(supplement_id, request.user)
-        skipped = supplement.skipped_days.filter(id=skipped_day_id).first()
-        if skipped is None:
-            raise NotFound(f"Skipped day {skipped_day_id} not found")
-        skipped.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

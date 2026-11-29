@@ -20,6 +20,7 @@ export default function AboutPage() {
       <ul className="pl-5 m-0 [&>li+li]:mt-2">
         <li><strong>Days remaining</strong> — total doses ÷ your daily consumption rate (converted from however often you actually take it), minus days elapsed since you started.</li>
         <li><strong>Restock-by date</strong> — the calendar date your supply is projected to run out.</li>
+        <li><strong>Days skipped</strong> — extra days added to the projection when you skipped taking the supplement.</li>
         <li><strong>Status</strong> — a simple bucket (on hand, running low, critical, overdue) based on days remaining.</li>
       </ul>
 

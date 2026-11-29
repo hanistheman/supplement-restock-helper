@@ -13,11 +13,11 @@ const FAQS = [
   },
   {
     q: "What happens when I click \"Restocked today\"?",
-    a: "It resets the start date to today and clears skipped dates from the previous bottle. If your new bottle has a different size, edit the supplement afterward to update the total doses.",
+    a: "It resets the start date to today and clears the skipped-day count from the previous bottle. If your new bottle has a different size, edit the supplement afterward to update the total doses.",
   },
   {
     q: "Can I record a day I missed a dose?",
-    a: "Yes. Use the date field on a supplement card to record a missed scheduled dose. Each date can only be recorded once per supplement, and the projected restock date adjusts to account for it.",
+    a: "Yes. Enter the number of days you skipped on the supplement card. The projected restock date moves out by that many days.",
   },
   {
     q: "What do the status colors mean?",

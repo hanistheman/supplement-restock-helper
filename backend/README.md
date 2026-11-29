@@ -18,7 +18,7 @@ The API listens on `http://127.0.0.1:8000`. PostgreSQL is available through `doc
 
 ## Existing PostgreSQL database
 
-The Django initial migration uses the existing `users`, `refresh_tokens`, `supplements`, and `sources` table names. For a database that already has those tables, back it up, review its schema, and run `python manage.py migrate --fake-initial` to record the initial migration. If that database already has a `skipped_days` table, record the skipped-day migrsation with `python manage.py migrate tracker 0002 --fake`; otherwise, apply it normally with `python manage.py migrate`.
+The Django initial migration uses the existing `users`, `refresh_tokens`, `supplements`, and `sources` table names. For a database that already has those tables, back it up, review its schema, and run `python manage.py migrate --fake-initial` to record the initial migration. Apply remaining migrations with `python manage.py migrate`; existing skipped-day records are converted to each supplement's skipped-day count.
 
 Create future schema changes with `python manage.py makemigrations` and apply them with `python manage.py migrate`.
 
@@ -43,6 +43,6 @@ Auth endpoints: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`,
 
 Supplement endpoints: `GET/POST /supplements`, `GET/PUT/DELETE /supplements/{id}`, `POST /supplements/{id}/restock`, `POST /supplements/{id}/sources`, `DELETE /sources/{id}`, plus scheduler-only `POST /notifications/run`.
 
-Skipped-dose endpoints: `POST /supplements/{id}/skipped-days` with `{"date":"YYYY-MM-DD"}` and `DELETE /supplements/{id}/skipped-days/{skipped_day_id}`. Each missed scheduled dose extends the projected supply by one scheduled dosing interval. Restocking clears the skipped dates from the previous bottle.
+Set `skipped_days_count` when creating or updating a supplement. It is a non-negative integer representing the number of days skipped and directly extends the projected supply by that many days. Restocking resets it to zero.
 
 Login accepts the existing form-encoded `username`/`password` contract (email is used as username). Auth register/login are limited to five requests per minute per IP using Django's local memory cache; for multiple workers, configure a shared Django cache backend.

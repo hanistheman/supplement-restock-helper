@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import SourceList from "./SourceList";
 
 const STATUS_LABEL = {
@@ -41,12 +41,6 @@ function formatDate(iso) {
   });
 }
 
-function localToday() {
-  const now = new Date();
-  const offset = now.getTimezoneOffset() * 60_000;
-  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
-}
-
 function formatFrequency(doseAmount, frequencyCount, frequencyUnit) {
   const dosePart = doseAmount === 1 ? "1 dose" : `${doseAmount} doses`;
   const unit = UNIT_LABEL[frequencyUnit] ?? frequencyUnit;
@@ -54,7 +48,7 @@ function formatFrequency(doseAmount, frequencyCount, frequencyUnit) {
   return `${dosePart}, ${frequencyCount}x per ${unit}`;
 }
 
-export default function SupplementCard({ supplement, onEdit, onDelete, onRestock, onAddSource, onRemoveSource, onAddSkippedDay, onRemoveSkippedDay }) {
+export default function SupplementCard({ supplement, onEdit, onDelete, onRestock, onAddSource, onRemoveSource, onUpdateSkippedDays }) {
   const {
     name,
     notes,
@@ -66,11 +60,14 @@ export default function SupplementCard({ supplement, onEdit, onDelete, onRestock
     frequency_count,
     frequency_unit,
     sources,
-    skipped_days,
-    start_date,
+    skipped_days_count = 0,
   } = supplement;
-  const [skipDate, setSkipDate] = useState("");
+  const [skippedDays, setSkippedDays] = useState(String(skipped_days_count));
   const [skipError, setSkipError] = useState("");
+
+  useEffect(() => {
+    setSkippedDays(String(skipped_days_count));
+  }, [skipped_days_count]);
 
   // The progress bar needs "total days of supply" as a denominator, which
   // isn't returned directly by the API — so it's reconstructed here from
@@ -123,27 +120,20 @@ export default function SupplementCard({ supplement, onEdit, onDelete, onRestock
           onRemove={onRemoveSource}
         />
         <section className="mt-3 border-t border-line pt-3">
-          <p className="text-ink-soft text-xs mb-2 mt-0">Skipped days ({skipped_days?.length ?? 0})</p>
+          <p className="text-ink-soft text-xs mb-2 mt-0">Days skipped</p>
           <form className="flex items-center gap-2 flex-wrap" onSubmit={async (event) => {
             event.preventDefault();
-            if (!skipDate) return;
             try {
               setSkipError("");
-              await onAddSkippedDay(supplement.id, skipDate);
-              setSkipDate("");
+              await onUpdateSkippedDays(supplement.id, Number(skippedDays));
             } catch (error) {
               setSkipError(error.message);
             }
           }}>
-            <input aria-label={`Skipped date for ${name}`} type="date" min={start_date} max={localToday()} value={skipDate} onChange={(event) => setSkipDate(event.target.value)} className="border border-line rounded-md px-2 py-1 text-xs" />
-            <button type="submit" disabled={!skipDate} className="text-accent text-xs font-semibold disabled:opacity-50">Record missed dose</button>
+            <input aria-label={`Days skipped for ${name}`} type="number" min="0" step="1" value={skippedDays} onChange={(event) => setSkippedDays(event.target.value)} className="border border-line rounded-md px-2 py-1 text-xs w-20" />
+            <button type="submit" disabled={skippedDays === "" || Number(skippedDays) === skipped_days_count} className="text-accent text-xs font-semibold disabled:opacity-50">Update</button>
           </form>
           {skipError && <p role="alert" className="text-critical text-xs mb-0 mt-1">{skipError}</p>}
-          {!!skipped_days?.length && <ul className="mt-2 mb-0 pl-4 text-xs text-ink-soft space-y-1">
-            {skipped_days.map((day) => <li key={day.id}>
-              {formatDate(day.date)} <button type="button" aria-label={`Remove skipped day ${formatDate(day.date)}`} onClick={() => onRemoveSkippedDay(supplement.id, day.id)} className="ml-1 text-ink-soft hover:text-critical">×</button>
-            </li>)}
-          </ul>}
         </section>
       </div>
 
