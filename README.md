@@ -2,7 +2,7 @@
 
 A full-stack app for tracking when you'll run out of supplements, so you know when to restock — before you're standing at an empty bottle.
 
-Built as a learning project using Django REST Framework and a React frontend.
+Built as a learning project using Django REST Framework and a React frontend, along with other tools like TypeScript, Docker containerization, and hosting on AWS. 
 
 ## How it works
 
@@ -97,4 +97,6 @@ Each user has their own private set of supplements — sign up, log in, and only
 
 - [ ] Notifications/reminders before running out
 - [ ] Sort/filter by status or name
-- [ ] Deploy backend + frontend so it's usable outside localhost
+- [ ] Set up full CD pipeline to reduce development times
+- [ ] Host project on AWS to ensure data persistence and stability on the cloud
+- [ ] Add roles like admin and users for effective system administration
