@@ -30,13 +30,13 @@ supplement-restock-predictor/
 │   ├── config/         # Django settings, URLs, WSGI
 │   ├── tracker/        # ORM models, API views, authentication, migrations
 │   ├── logic.py        # Days-remaining / restock-date calculations
-│   └── requirements.txt
+│   └── requirements.txt # List of required Python libraries. Upon deployment, this will not be necessary. 
 └── frontend/          # React (Vite) single-page app
     ├── src/
     │   ├── api.js           # Fetch wrapper for backend calls
     │   ├── App.jsx           # Top-level state and layout
     │   └── components/       # SupplementList, SupplementCard, SupplementForm
-    └── package.json
+    └── package.json # Specify versions + dependencies of Vite, React, Tailwind CSS, etc. 
 ```
 
 ## Getting started
