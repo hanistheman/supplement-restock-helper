@@ -1,4 +1,5 @@
 import hashlib
+import logging
 import secrets
 from datetime import date, datetime, timedelta, timezone
 
@@ -11,12 +12,34 @@ from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
-from rest_framework.views import APIView
+from rest_framework.views import APIView, exception_handler as drf_exception_handler
 from jose import jwt
 
 from .models import RefreshToken, Source, Supplement, User
 from .serializers import RegisterSerializer, SourceSerializer, SupplementSerializer, UserSerializer
 from .services import run_low_stock_check
+
+logger = logging.getLogger(__name__)
+
+
+def api_exception_handler(exc, context):
+    response = drf_exception_handler(exc, context)
+    request = context.get("request")
+    if response is not None and request is not None:
+        route = getattr(getattr(request, "resolver_match", None), "route", "unknown")
+        logger.log(
+            logging.WARNING if response.status_code < 500 else logging.ERROR,
+            "api_request_failed",
+            extra={
+                "event": "api_request_failed",
+                "request_id": getattr(request, "request_id", "unknown"),
+                "route": route,
+                "method": request.method,
+                "status": response.status_code,
+                "error_type": type(exc).__name__,
+            },
+        )
+    return response
 
 
 class AuthThrottle(SimpleRateThrottle):
@@ -56,9 +79,11 @@ class RegisterView(APIView):
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data["email"].lower()
         if User.objects.filter(email=email).exists():
+            logger.info("registration_rejected", extra={"event": "registration_rejected", "status": "duplicate"})
             return Response({"detail": "Email is already registered"}, status=status.HTTP_400_BAD_REQUEST)
         password = serializer.validated_data["password"]
         user = User.objects.create(email=email, hashed_password=bcrypt.hashpw(password.encode()[:72], bcrypt.gensalt()).decode())
+        logger.info("registration_completed", extra={"event": "registration_completed", "status": "success"})
         return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
 
 
@@ -74,7 +99,9 @@ class LoginView(APIView):
             return Response({"detail": "Incorrect email or password"}, status=status.HTTP_401_UNAUTHORIZED)
         user = User.objects.filter(email=email.strip().lower()).first()
         if not user or not bcrypt.checkpw(password.encode()[:72], user.hashed_password.encode()):
+            logger.info("login_rejected", extra={"event": "login_rejected", "status": "failure"})
             return Response({"detail": "Incorrect email or password"}, status=status.HTTP_401_UNAUTHORIZED)
+        logger.info("login_completed", extra={"event": "login_completed", "status": "success"})
         return Response(issue_tokens(user))
 
 
@@ -131,7 +158,8 @@ class NotificationsRunView(APIView):
     def post(self, request):
         if not settings.NOTIFICATIONS_SECRET or request.headers.get("X-Notifications-Secret") != settings.NOTIFICATIONS_SECRET:
             return Response({"detail": "Invalid or missing notifications secret"}, status=status.HTTP_401_UNAUTHORIZED)
-        return Response({"emails_sent": run_low_stock_check()})
+        emails_sent = run_low_stock_check(request_id=getattr(request, "request_id", None))
+        return Response({"emails_sent": emails_sent})
 
 
 class SupplementListView(APIView):

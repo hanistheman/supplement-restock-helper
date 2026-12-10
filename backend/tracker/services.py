@@ -1,4 +1,5 @@
 import logging
+import uuid
 
 from django.conf import settings
 from django.core.mail import send_mail
@@ -31,22 +32,51 @@ def build_email_body(items):
     return "\n".join(lines)
 
 
-def run_low_stock_check():
+def run_low_stock_check(request_id=None):
+    run_id = uuid.uuid4().hex
     sent = 0
+    checked = 0
+    users_with_alerts = 0
+    items_queued = 0
+    failures = 0
     users = User.objects.filter(notifications_enabled=True).prefetch_related("supplements")
+    logger.info(
+        "low_stock_check_started",
+        extra={"event": "low_stock_check_started", "run_id": run_id, "request_id": request_id,
+               "users_to_check": users.count()},
+    )
     for user in users:
+        checked += 1
         items = get_low_stock_supplements(user)
         if not items:
             continue
+        users_with_alerts += 1
+        items_queued += len(items)
         subject = f"Supplement Tracker: {len(items)} item(s) need restocking"
         try:
             if settings.EMAIL_HOST:
                 delivered = send_mail(subject, build_email_body(items), settings.DEFAULT_FROM_EMAIL, [user.email])
             else:
-                print(f"[email:console-fallback] To: {user.email} | Subject: {subject}\n{build_email_body(items)}\n")
+                logger.info("low_stock_email_skipped", extra={"event": "low_stock_email_skipped", "status": "email_unconfigured", "run_id": run_id, "request_id": request_id})
                 delivered = 1
-        except Exception:
-            logger.exception("Failed to send low-stock email to %s", user.email)
+        except Exception as exc:
+            logger.error(
+                "low_stock_email_failed",
+                extra={"event": "low_stock_email_failed", "status": "failure", "error_type": type(exc).__name__, "run_id": run_id, "request_id": request_id},
+            )
+            failures += 1
             continue
         sent += delivered
+        if delivered == 0:
+            failures += 1
+            logger.error(
+                "low_stock_email_not_delivered",
+                extra={"event": "low_stock_email_not_delivered", "status": "not_delivered", "run_id": run_id, "request_id": request_id},
+            )
+    logger.info(
+        "low_stock_check_completed",
+        extra={"event": "low_stock_check_completed", "run_id": run_id, "request_id": request_id,
+               "users_checked": checked, "users_with_alerts": users_with_alerts,
+               "items_queued": items_queued, "emails_sent": sent, "failures": failures},
+    )
     return sent
