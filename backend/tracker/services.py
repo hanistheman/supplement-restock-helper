@@ -41,11 +41,12 @@ def run_low_stock_check():
         subject = f"Supplement Tracker: {len(items)} item(s) need restocking"
         try:
             if settings.EMAIL_HOST:
-                send_mail(subject, build_email_body(items), settings.DEFAULT_FROM_EMAIL, [user.email])
+                delivered = send_mail(subject, build_email_body(items), settings.DEFAULT_FROM_EMAIL, [user.email])
             else:
                 print(f"[email:console-fallback] To: {user.email} | Subject: {subject}\n{build_email_body(items)}\n")
+                delivered = 1
         except Exception:
             logger.exception("Failed to send low-stock email to %s", user.email)
             continue
-        sent += 1
+        sent += delivered
     return sent

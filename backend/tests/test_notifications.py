@@ -58,9 +58,17 @@ def test_email_failure_does_not_stop_batch():
     second = User.objects.create(email="delivered@example.com", hashed_password="x")
     add_supplement(first, "First", 1)
     add_supplement(second, "Second", 1)
-    with patch("tracker.services.send_mail", side_effect=[RuntimeError("mail unavailable"), 1]) as send:
+    with patch("tracker.services.send_mail", side_effect=[TimeoutError("app timed out"), 1]) as send:
         assert run_low_stock_check() == 1
     assert send.call_count == 2
+
+
+@override_settings(EMAIL_HOST="smtp.example.test")
+def test_email_not_accepted_when_backend_reports_no_delivery():
+    user = User.objects.create(email="not-delivered@example.com", hashed_password="x")
+    add_supplement(user, "Almost Out", 1)
+    with patch("tracker.services.send_mail", return_value=0):
+        assert run_low_stock_check() == 0
 
 
 def test_notification_endpoint_requires_shared_secret(client, settings):
