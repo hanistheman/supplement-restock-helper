@@ -46,7 +46,7 @@ def test_batch_emails_only_opted_in_users_with_low_stock():
     add_supplement(urgent, "Almost Out", 1)
     add_supplement(opted_out, "Also Almost Out", 1)
     add_supplement(fine, "Plenty Left", 60)
-    with patch("tracker.services.send_mail") as send:
+    with patch("tracker.services.send_mail", return_value=1) as send:
         assert run_low_stock_check() == 1
     send.assert_called_once()
     assert send.call_args.args[3] == ["notify@example.com"]
