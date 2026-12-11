@@ -1,6 +1,7 @@
 const BASE_URL = "http://127.0.0.1:8000";
 const ACCESS_TOKEN_KEY = "supplement_tracker_access_token";
 const REFRESH_TOKEN_KEY = "supplement_tracker_refresh_token";
+const LAST_ACTIVITY_KEY = "supplement_tracker_last_activity";
 
 export function getAccessToken() {
   return localStorage.getItem(ACCESS_TOKEN_KEY);
@@ -8,6 +9,14 @@ export function getAccessToken() {
 
 export function getRefreshToken() {
   return localStorage.getItem(REFRESH_TOKEN_KEY);
+}
+
+export function getLastActivity() {
+  return Number(localStorage.getItem(LAST_ACTIVITY_KEY)) || 0;
+}
+
+export function markSessionActivity() {
+  localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
 }
 
 function setTokens({ access_token, refresh_token }) {
@@ -18,6 +27,7 @@ function setTokens({ access_token, refresh_token }) {
 function clearTokens() {
   localStorage.removeItem(ACCESS_TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
+  localStorage.removeItem(LAST_ACTIVITY_KEY);
 }
 
 // Shared across concurrent requests: if several requests 401 at the same
@@ -104,6 +114,7 @@ export const auth = {
     }
     const data = await res.json();
     setTokens(data);
+    markSessionActivity();
     return data;
   },
   me: () => request("/auth/me"),
