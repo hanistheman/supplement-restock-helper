@@ -95,8 +95,6 @@ Each user has their own private set of supplements — sign up, log in, and only
 
 ## Roadmap / ideas
 
-- [ ] Notifications/reminders before running out
-- [ ] Sort/filter by status or name
 - [ ] Set up full CD pipeline to reduce development times
 - [ ] Host project on AWS to ensure data persistence and stability on the cloud
 - [ ] Add roles like admin and users for effective system administration
