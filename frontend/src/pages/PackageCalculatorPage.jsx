@@ -19,9 +19,9 @@ function formatDuration(days) {
 }
 
 export default function PackageCalculatorPage() {
-  const [packageSize, setPackageSize] = useState("90");
-  const [useAmount, setUseAmount] = useState("1");
-  const [frequency, setFrequency] = useState("1");
+  const [packageSize, setPackageSize] = useState("");
+  const [useAmount, setUseAmount] = useState("");
+  const [frequency, setFrequency] = useState("");
   const [unit, setUnit] = useState("day");
 
   const estimate = useMemo(() => {
@@ -45,18 +45,18 @@ export default function PackageCalculatorPage() {
         <div className="grid gap-5 sm:grid-cols-2">
           <label className={labelClass}>
             Total doses in package
-            <input type="number" min="0.01" step="any" inputMode="decimal" value={packageSize} onChange={(e) => setPackageSize(e.target.value)} placeholder="90" className={inputClass} />
+            <input type="number" min="0.01" step="any" inputMode="decimal" value={packageSize} onChange={(e) => setPackageSize(e.target.value)} placeholder="e.g. 90 doses" className={inputClass} />
           </label>
           <label className={labelClass}>
             Doses per use
-            <input type="number" min="0.01" step="any" inputMode="decimal" value={useAmount} onChange={(e) => setUseAmount(e.target.value)} placeholder="1" className={inputClass} />
+            <input type="number" min="0.01" step="any" inputMode="decimal" value={useAmount} onChange={(e) => setUseAmount(e.target.value)} placeholder="e.g. 2 doses" className={inputClass} />
           </label>
         </div>
 
         <div className={`${labelClass} mt-5`}>
           How often you use it
           <div className="grid grid-cols-[1fr_1fr] gap-3">
-            <input type="number" min="0.01" step="any" inputMode="decimal" value={frequency} onChange={(e) => setFrequency(e.target.value)} className={inputClass} aria-label="Use frequency" />
+            <input type="number" min="0.01" step="any" inputMode="decimal" value={frequency} onChange={(e) => setFrequency(e.target.value)} placeholder="e.g. 3 times" className={inputClass} aria-label="Use frequency" />
             <select value={unit} onChange={(e) => setUnit(e.target.value)} className={inputClass} aria-label="Frequency unit">
               <option value="day">times per day</option>
               <option value="week">times per week</option>

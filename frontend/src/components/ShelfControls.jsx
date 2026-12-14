@@ -21,7 +21,7 @@ export default function ShelfControls({ search, onSearchChange, sortBy, onSortCh
       <input
         type="text"
         className="flex-1 min-w-[180px] font-body text-sm border border-line rounded-lg px-3 py-2.5 bg-paper text-ink focus:outline-none focus:border-accent"
-        placeholder="Search supplements…"
+        placeholder="Search by supplement name…"
         value={search}
         onChange={(e) => onSearchChange(e.target.value)}
       />

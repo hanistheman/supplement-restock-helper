@@ -99,7 +99,7 @@ export default function SupplementForm({ title, initial, onSubmit, onClose }) {
               required
               value={values.name}
               onChange={handleChange("name")}
-              placeholder="Vitamin D3"
+              placeholder="e.g. Vitamin D3, Magnesium"
               className={inputClass}
             />
           </label>
@@ -163,7 +163,7 @@ export default function SupplementForm({ title, initial, onSubmit, onClose }) {
               min="1"
               value={values.total_doses}
               onChange={handleChange("total_doses")}
-              placeholder="90"
+              placeholder="e.g. 90 doses"
               className={inputClass}
             />
           </label>
@@ -174,7 +174,7 @@ export default function SupplementForm({ title, initial, onSubmit, onClose }) {
               type="text"
               value={values.notes}
               onChange={handleChange("notes")}
-              placeholder="5000 IU, from Costco"
+              placeholder="e.g. 5000 IU per dose, purchased at Costco"
               className={inputClass}
             />
           </label>
@@ -188,14 +188,14 @@ export default function SupplementForm({ title, initial, onSubmit, onClose }) {
                 <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2 mb-2 items-center">
                   <input
                     type="text"
-                    placeholder="Store name (e.g. Costco)"
+                    placeholder="Where you buy it (e.g. Costco)"
                     value={source.name}
                     onChange={handleSourceChange(i, "name")}
                     className={`${inputClass} text-[13px] px-2.5 py-2`}
                   />
                   <input
                     type="url"
-                    placeholder="Link (optional)"
+                    placeholder="Product page URL (optional)"
                     value={source.url}
                     onChange={handleSourceChange(i, "url")}
                     className={`${inputClass} text-[13px] px-2.5 py-2`}

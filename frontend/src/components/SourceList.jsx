@@ -56,7 +56,7 @@ export default function SourceList({ sources, onAdd, onRemove }) {
         <form className="flex gap-1.5 flex-wrap items-center" onSubmit={handleAdd}>
           <input
             type="text"
-            placeholder="Store name"
+            placeholder="Where you buy it (e.g. Costco)"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -65,7 +65,7 @@ export default function SourceList({ sources, onAdd, onRemove }) {
           />
           <input
             type="url"
-            placeholder="Link (optional)"
+            placeholder="Product page URL (optional)"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             className="text-xs px-2 py-1.5 border border-line rounded-md bg-bg text-ink min-w-[120px] focus:outline-none focus:border-accent"
