@@ -8,6 +8,7 @@ import AboutPage from "./pages/AboutPage";
 import HelpPage from "./pages/HelpPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+import PackageCalculatorPage from "./pages/PackageCalculatorPage";
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
       <NavBar />
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/calculator" element={<PackageCalculatorPage />} />
         <Route
           path="/shelf"
           element={

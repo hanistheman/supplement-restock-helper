@@ -27,6 +27,7 @@ export default function NavBar() {
         {user && (
           <NavLink to="/shelf" className={linkClass}>Shelf</NavLink>
         )}
+        <NavLink to="/calculator" className={linkClass}>Calculator</NavLink>
         <NavLink to="/help" className={linkClass}>Help</NavLink>
         <NavLink to="/about" className={linkClass}>About</NavLink>
         {user ? (
