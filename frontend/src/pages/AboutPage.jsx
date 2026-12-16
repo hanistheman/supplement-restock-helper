@@ -22,7 +22,11 @@ export default function AboutPage() {
         <li><strong>Restock-by date</strong> — the calendar date your supply is projected to run out.</li>
         <li><strong>Days skipped</strong> — extra days added to the projection when you skipped taking the supplement.</li>
         <li><strong>Status</strong> — a simple bucket (on hand, running low, critical, overdue) based on days remaining.</li>
+        <li><strong>Cost per serving</strong> - total doses ÷ the cost of the package.*</li>
       </ul>
+
+      <h3 className="font-display text-md font-semibold mt-8 mb-2.5">*Note: </h3>
+      <p>Cost per dose does not account for sales taxes or any other added fees. </p>
 
       <h2 className="font-display text-lg font-semibold mt-8 mb-2.5">Stack</h2>
       <p>
