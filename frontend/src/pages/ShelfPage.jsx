@@ -4,19 +4,8 @@ import SupplementList from "../components/SupplementList";
 import SupplementForm from "../components/SupplementForm";
 import ShelfControls from "../components/ShelfControls";
 
-const COSTS_STORAGE_KEY = "supplement-package-prices";
-
-function readPackagePrices() {
-  try {
-    return JSON.parse(localStorage.getItem(COSTS_STORAGE_KEY) ?? "{}") ?? {};
-  } catch {
-    return {};
-  }
-}
-
 export default function ShelfPage() {
   const [supplements, setSupplements] = useState([]);
-  const [packagePrices, setPackagePrices] = useState(readPackagePrices);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -56,7 +45,6 @@ export default function ShelfPage() {
 
   const handleDelete = async (id) => {
     await api.remove(id);
-    handlePackagePriceChange(id, null);
     load();
   };
 
@@ -78,16 +66,6 @@ export default function ShelfPage() {
   const handleUpdateSkippedDays = async (supplementId, skippedDaysCount) => {
     await api.updateSkippedDays(supplementId, skippedDaysCount);
     await load();
-  };
-
-  const handlePackagePriceChange = (supplementId, price) => {
-    setPackagePrices((current) => {
-      const next = { ...current };
-      if (price === null) delete next[supplementId];
-      else next[supplementId] = price;
-      localStorage.setItem(COSTS_STORAGE_KEY, JSON.stringify(next));
-      return next;
-    });
   };
 
   // Derived, filtered/sorted view — kept separate from the raw fetched data
@@ -155,14 +133,12 @@ export default function ShelfPage() {
           )}
           <SupplementList
             supplements={visibleSupplements}
-            packagePrices={packagePrices}
             onEdit={(s) => setEditingId(s.id)}
             onDelete={handleDelete}
             onRestock={handleRestock}
             onAddSource={handleAddSource}
             onRemoveSource={handleRemoveSource}
             onUpdateSkippedDays={handleUpdateSkippedDays}
-            onPackagePriceChange={handlePackagePriceChange}
             isFiltered={supplements.length > 0 && visibleSupplements.length === 0}
           />
         </>

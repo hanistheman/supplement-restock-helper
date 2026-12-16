@@ -2,6 +2,7 @@ import { useState } from "react";
 
 const emptyForm = {
   name: "",
+  price: "",
   start_date: new Date().toISOString().slice(0, 10),
   total_doses: "",
   dose_amount: "1",
@@ -27,6 +28,7 @@ export default function SupplementForm({ title, initial, onSubmit, onClose }) {
     initial
       ? {
           name: initial.name,
+          price: initial.price ?? "",
           start_date: initial.start_date,
           total_doses: String(initial.total_doses),
           dose_amount: String(initial.dose_amount),
@@ -62,6 +64,7 @@ export default function SupplementForm({ title, initial, onSubmit, onClose }) {
     try {
       const payload = {
         name: values.name.trim(),
+        price: values.price === "" ? null : Number(values.price),
         start_date: values.start_date,
         total_doses: Number(values.total_doses),
         dose_amount: Number(values.dose_amount),
@@ -100,6 +103,20 @@ export default function SupplementForm({ title, initial, onSubmit, onClose }) {
               value={values.name}
               onChange={handleChange("name")}
               placeholder="e.g. Vitamin D3, Magnesium"
+              className={inputClass}
+            />
+          </label>
+
+          <label className={labelClass}>
+            Price (optional)
+            <input
+              type="number"
+              min="0.01"
+              step="0.01"
+              inputMode="decimal"
+              value={values.price}
+              onChange={handleChange("price")}
+              placeholder="Enter the price (e.g. $29.99)"
               className={inputClass}
             />
           </label>
