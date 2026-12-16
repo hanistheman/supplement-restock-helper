@@ -28,7 +28,7 @@ class SupplementSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Supplement
-        fields = ["id", "name", "start_date", "total_doses", "dose_amount", "frequency_count",
+        fields = ["id", "name", "price", "start_date", "total_doses", "dose_amount", "frequency_count",
                   "frequency_unit", "notes", "skipped_days_count", "days_remaining", "restock_date", "status", "sources"]
         read_only_fields = ["id", "days_remaining", "restock_date", "status"]
 

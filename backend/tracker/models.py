@@ -27,6 +27,7 @@ class Supplement(models.Model):
     id = models.AutoField(primary_key=True)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="supplements")
     name = models.CharField(max_length=100)
+    price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     start_date = models.DateField()
     total_doses = models.PositiveIntegerField()
     dose_amount = models.FloatField(default=1)
