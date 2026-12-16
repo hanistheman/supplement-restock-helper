@@ -49,7 +49,7 @@ function formatFrequency(doseAmount, frequencyCount, frequencyUnit) {
   return `${dosePart}, ${frequencyCount}x per ${unit}`;
 }
 
-export default function SupplementCard({ supplement, onEdit, onDelete, onRestock, onAddSource, onRemoveSource, onUpdateSkippedDays }) {
+export default function SupplementCard({ supplement, packagePrice, onEdit, onDelete, onRestock, onAddSource, onRemoveSource, onUpdateSkippedDays, onPackagePriceChange }) {
   const {
     name,
     notes,
@@ -65,10 +65,16 @@ export default function SupplementCard({ supplement, onEdit, onDelete, onRestock
   } = supplement;
   const [skippedDays, setSkippedDays] = useState(String(skipped_days_count));
   const [skipError, setSkipError] = useState("");
+  const [priceInput, setPriceInput] = useState(String(packagePrice));
+  const [priceError, setPriceError] = useState("");
 
   useEffect(() => {
     setSkippedDays(String(skipped_days_count));
   }, [skipped_days_count]);
+
+  useEffect(() => {
+    setPriceInput(String(packagePrice));
+  }, [packagePrice]);
 
   // The progress bar needs "total days of supply" as a denominator, which
   // isn't returned directly by the API — so it's reconstructed here from
@@ -78,6 +84,7 @@ export default function SupplementCard({ supplement, onEdit, onDelete, onRestock
   const totalDaysSupply = total_doses / dosesPerDay;
   // Clamp so an overdue supplement still shows a spent-down bar rather than a negative one.
   const fillPct = Math.max(0, Math.min(1, days_remaining / totalDaysSupply)) * 100;
+  const costPerServing = Number(packagePrice) * dose_amount / total_doses;
 
   return (
     <article className={`bg-paper rounded-xl border border-line border-l-4 ${BORDER_BY_STATUS[status]} px-5.5 py-5 flex justify-between items-center gap-5 flex-wrap`}>
@@ -92,6 +99,30 @@ export default function SupplementCard({ supplement, onEdit, onDelete, onRestock
         <p className="text-ink-soft text-xs mb-3 mt-0">
           {formatFrequency(dose_amount, frequency_count, frequency_unit)}
         </p>
+
+        <section className="mb-3 flex items-center gap-2 flex-wrap">
+          {Number(packagePrice) > 0 && Number.isFinite(costPerServing) && (
+            <span className="font-mono text-xs text-ink">
+              {new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" }).format(costPerServing)} per serving
+            </span>
+          )}
+          <form className="flex items-center gap-1.5" onSubmit={(event) => {
+            event.preventDefault();
+            const price = Number(priceInput);
+            if (!(price > 0) || !Number.isFinite(price)) {
+              setPriceError("Enter a package price greater than $0.");
+              return;
+            }
+            setPriceError("");
+            onPackagePriceChange(supplement.id, String(price));
+          }}>
+            <label className="sr-only" htmlFor={`package-price-${supplement.id}`}>Package price for {name}</label>
+            <span aria-hidden="true" className="text-xs text-ink-soft">$</span>
+            <input id={`package-price-${supplement.id}`} type="number" min="0.01" step="0.01" inputMode="decimal" value={priceInput} onChange={(event) => setPriceInput(event.target.value)} placeholder="Package price" className="w-28 border border-line rounded-md px-2 py-1 text-xs" />
+            <button type="submit" className="text-accent text-xs font-semibold">Save price</button>
+          </form>
+          {priceError && <span role="alert" className="text-critical text-xs">{priceError}</span>}
+        </section>
 
         <div
           className="h-2.5 rounded-full bg-accent-soft overflow-hidden my-3 max-w-80"
