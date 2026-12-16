@@ -11,6 +11,8 @@ For each supplement, you log:
 - How many total doses are in it
 - How many doses you take per day
 
+Price can also be logged too to provide better estimates. It does not always have to. For the sake of this project, sales taxes and added fees are not included. 
+
 The app computes days remaining and a restock-by date, and flags anything running low, critical, or overdue — no manual logging of each dose required.
 
 ## Tech stack
