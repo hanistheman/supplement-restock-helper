@@ -1,15 +1,6 @@
-import { Link, Navigate } from "react-router-dom";
-import { useAuth } from "../AuthContext";
+import { Link } from "react-router-dom";
 
 export default function LandingPage() {
-  const { user, loading } = useAuth();
-
-  // A logged-in visitor landing on "/" should go straight to their shelf —
-  // this page is for people who aren't signed in yet.
-  if (!loading && user) {
-    return <Navigate to="/shelf" replace />;
-  }
-
   return (
     <div className="max-w-2xl mx-auto px-6 pt-20 pb-24 text-center">
       <p className="font-mono text-xs tracking-widest uppercase text-accent mb-3">
