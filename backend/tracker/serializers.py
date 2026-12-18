@@ -14,6 +14,10 @@ class RegisterSerializer(serializers.Serializer):
     password = serializers.CharField(min_length=8, max_length=72, write_only=True, trim_whitespace=False)
 
 
+class LoginSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+
+
 class PasswordResetSerializer(serializers.Serializer):
     token = serializers.CharField(write_only=True, trim_whitespace=False)
     password = serializers.CharField(min_length=8, max_length=72, write_only=True, trim_whitespace=False)

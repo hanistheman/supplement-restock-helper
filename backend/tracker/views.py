@@ -17,7 +17,7 @@ from rest_framework.views import APIView, exception_handler as drf_exception_han
 from jose import jwt
 
 from .models import PasswordResetToken, RefreshToken, Source, Supplement, User
-from .serializers import PasswordResetSerializer, RegisterSerializer, SourceSerializer, SupplementSerializer, UserSerializer
+from .serializers import LoginSerializer, PasswordResetSerializer, RegisterSerializer, SourceSerializer, SupplementSerializer, UserSerializer
 from .services import run_low_stock_check
 
 logger = logging.getLogger(__name__)
@@ -98,7 +98,10 @@ class LoginView(APIView):
         password = request.data.get("password", "")
         if not isinstance(email, str) or not isinstance(password, str):
             return Response({"detail": "Incorrect email or password"}, status=status.HTTP_401_UNAUTHORIZED)
-        user = User.objects.filter(email=email.strip().lower()).first()
+        serializer = LoginSerializer(data={"email": email.strip()})
+        if not serializer.is_valid():
+            return Response({"detail": "Enter a valid email address"}, status=status.HTTP_400_BAD_REQUEST)
+        user = User.objects.filter(email=serializer.validated_data["email"].lower()).first()
         if not user or not bcrypt.checkpw(password.encode()[:72], user.hashed_password.encode()):
             logger.info("login_rejected", extra={"event": "login_rejected", "status": "failure"})
             return Response({"detail": "Incorrect email or password"}, status=status.HTTP_401_UNAUTHORIZED)

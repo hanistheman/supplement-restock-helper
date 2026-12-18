@@ -3,6 +3,7 @@ Tests for the auth endpoints: register, login, and the get_current_user
 dependency that protects every other route.
 """
 import pytest
+from django.core import mail
 
 pytestmark = pytest.mark.django_db
 
@@ -54,6 +55,12 @@ def test_login_fails_for_unknown_email(client):
     assert res.status_code == 401
 
 
+def test_login_rejects_invalid_email_format(client):
+    res = client.post("/auth/login", data={"username": "not-an-email", "password": "whatever123"})
+    assert res.status_code == 400
+    assert res.json()["detail"] == "Enter a valid email address"
+
+
 def test_me_requires_token(client):
     res = client.get("/auth/me")
     assert res.status_code == 401
@@ -76,6 +83,42 @@ def test_login_returns_both_tokens(client, auth_tokens):
     assert "access_token" in tokens
     assert "refresh_token" in tokens
     assert tokens["token_type"] == "bearer"
+
+
+def test_password_reset_updates_password_and_revokes_refresh_tokens(client, auth_tokens):
+    email = "reset@example.com"
+    old_password = "oldpassword123"
+    new_password = "newpassword123"
+    tokens = auth_tokens(email=email, password=old_password)
+
+    request_res = client.post("/auth/password-reset/request", json={"email": email})
+    assert request_res.status_code == 200
+    assert len(mail.outbox) == 1
+    reset_token = mail.outbox[0].body.rsplit("enter this token on the password reset page: ", 1)[1]
+
+    reset_res = client.post(
+        "/auth/password-reset",
+        json={"token": reset_token, "password": new_password},
+    )
+    assert reset_res.status_code == 200
+    assert reset_res.json()["detail"] == "Password has been reset"
+
+    old_login = client.post(
+        "/auth/login",
+        data={"username": email, "password": old_password},
+        content_type="application/x-www-form-urlencoded",
+    )
+    assert old_login.status_code == 401
+
+    new_login = client.post(
+        "/auth/login",
+        data={"username": email, "password": new_password},
+        content_type="application/x-www-form-urlencoded",
+    )
+    assert new_login.status_code == 200
+
+    refresh_res = client.post("/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
+    assert refresh_res.status_code == 401
 
 
 class TestRefreshFlow:
