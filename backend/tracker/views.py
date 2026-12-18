@@ -47,7 +47,10 @@ class AuthThrottle(SimpleRateThrottle):
     scope = "auth"
 
     def get_cache_key(self, request, view):
-        return self.get_rate() and self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
+        if not self.get_rate():
+            return None
+        ident = f"{self.get_ident(request)}:{view.__class__.__name__}"
+        return self.cache_format % {"scope": self.scope, "ident": ident}
 
 
 def issue_tokens(user):
