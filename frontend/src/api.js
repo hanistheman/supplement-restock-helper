@@ -118,6 +118,10 @@ export const auth = {
     return data;
   },
   me: () => request("/auth/me"),
+  requestPasswordReset: (email) =>
+    request("/auth/password-reset/request", { method: "POST", body: JSON.stringify({ email }) }),
+  resetPassword: (token, password) =>
+    request("/auth/password-reset", { method: "POST", body: JSON.stringify({ token, password }) }),
   logout: async () => {
     const refreshToken = getRefreshToken();
     clearTokens();

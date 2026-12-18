@@ -39,7 +39,7 @@ Copy `.env.example` to `.env`. `SECRET_KEY` signs the 15-minute access tokens; r
 
 ## API
 
-Auth endpoints: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me`, and `PATCH /auth/me/notifications`.
+Auth endpoints: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me`, and `PATCH /auth/me/notifications`. Password recovery uses `POST /auth/password-reset/request` with `{ "email": "..." }`, followed by `POST /auth/password-reset` with `{ "token": "...", "password": "..." }`. Reset tokens expire after one hour and can be used once. A successful reset revokes all refresh tokens for that account. Reset requests return the same response whether or not the email is registered.
 
 Supplement endpoints: `GET/POST /supplements`, `GET/PUT/DELETE /supplements/{id}`, `POST /supplements/{id}/restock`, `POST /supplements/{id}/sources`, `DELETE /sources/{id}`, plus scheduler-only `POST /notifications/run`.
 

@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 import bcrypt
 from django.conf import settings
 from django.core.cache import cache
+from django.core.mail import send_mail
 from django.http import HttpResponse
 from rest_framework import status
 from rest_framework.exceptions import NotFound, ValidationError
@@ -15,8 +16,8 @@ from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView, exception_handler as drf_exception_handler
 from jose import jwt
 
-from .models import RefreshToken, Source, Supplement, User
-from .serializers import RegisterSerializer, SourceSerializer, SupplementSerializer, UserSerializer
+from .models import PasswordResetToken, RefreshToken, Source, Supplement, User
+from .serializers import PasswordResetSerializer, RegisterSerializer, SourceSerializer, SupplementSerializer, UserSerializer
 from .services import run_low_stock_check
 
 logger = logging.getLogger(__name__)
@@ -103,6 +104,60 @@ class LoginView(APIView):
             return Response({"detail": "Incorrect email or password"}, status=status.HTTP_401_UNAUTHORIZED)
         logger.info("login_completed", extra={"event": "login_completed", "status": "success"})
         return Response(issue_tokens(user))
+
+
+class PasswordResetRequestView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [AuthThrottle]
+
+    def post(self, request):
+        email = request.data.get("email", "")
+        if isinstance(email, str):
+            user = User.objects.filter(email=email.strip().lower()).first()
+            if user:
+                raw_token = secrets.token_urlsafe(48)
+                PasswordResetToken.objects.filter(user=user, used=False).update(used=True)
+                PasswordResetToken.objects.create(
+                    user=user,
+                    token_hash=hashlib.sha256(raw_token.encode()).hexdigest(),
+                    expires_at=datetime.now(timezone.utc) + timedelta(hours=1),
+                )
+                send_mail(
+                    "Reset your Supplement Restock Tracker password",
+                    f"Use this link within one hour to choose a new password:\n"
+                    f"{settings.FRONTEND_URL}/password-reset?token={raw_token}\n\n"
+                    f"If the link does not work, enter this token on the password reset page: {raw_token}",
+                    settings.DEFAULT_FROM_EMAIL,
+                    [user.email],
+                    fail_silently=False,
+                )
+        return Response({"detail": "If an account exists for that email, password reset instructions have been sent."})
+
+
+class PasswordResetView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [AuthThrottle]
+
+    def post(self, request):
+        serializer = PasswordResetSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        raw_token = serializer.validated_data["token"]
+        token = None
+        digest = hashlib.sha256(raw_token.encode()).hexdigest()
+        token = PasswordResetToken.objects.filter(
+            token_hash=digest, used=False, expires_at__gt=datetime.now(timezone.utc)
+        ).first()
+        if token is None:
+            return Response({"detail": "Invalid or expired password reset token"}, status=status.HTTP_400_BAD_REQUEST)
+        token.used = True
+        token.save(update_fields=["used"])
+        token.user.hashed_password = bcrypt.hashpw(serializer.validated_data["password"].encode()[:72], bcrypt.gensalt()).decode()
+        token.user.save(update_fields=["hashed_password"])
+        RefreshToken.objects.filter(user=token.user, revoked=False).update(revoked=True)
+        PasswordResetToken.objects.filter(user=token.user, used=False).update(used=True)
+        return Response({"detail": "Password has been reset"})
 
 
 class RefreshView(APIView):

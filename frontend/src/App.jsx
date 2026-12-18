@@ -8,6 +8,8 @@ import AboutPage from "./pages/AboutPage";
 import HelpPage from "./pages/HelpPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+import PasswordResetRequestPage from "./pages/PasswordResetRequestPage";
+import PasswordResetPage from "./pages/PasswordResetPage";
 import PackageCalculatorPage from "./pages/PackageCalculatorPage";
 
 export default function App() {
@@ -27,6 +29,8 @@ export default function App() {
         />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/password-reset/request" element={<PasswordResetRequestPage />} />
+        <Route path="/password-reset" element={<PasswordResetPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/help" element={<HelpPage />} />
       </Routes>

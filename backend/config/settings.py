@@ -97,6 +97,7 @@ EMAIL_HOST_USER = os.getenv("SMTP_USERNAME", "")
 EMAIL_HOST_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 EMAIL_USE_TLS = True
 DEFAULT_FROM_EMAIL = os.getenv("SMTP_FROM_EMAIL", "noreply@supplement-tracker.local")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
 NOTIFICATIONS_SECRET = os.getenv("NOTIFICATIONS_SECRET", "")
 
 LOGGING = {

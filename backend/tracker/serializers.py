@@ -14,6 +14,11 @@ class RegisterSerializer(serializers.Serializer):
     password = serializers.CharField(min_length=8, max_length=72, write_only=True, trim_whitespace=False)
 
 
+class PasswordResetSerializer(serializers.Serializer):
+    token = serializers.CharField(write_only=True, trim_whitespace=False)
+    password = serializers.CharField(min_length=8, max_length=72, write_only=True, trim_whitespace=False)
+
+
 class SourceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Source

@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import PasswordInput from "../components/PasswordInput";
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
@@ -29,6 +30,7 @@ export default function LoginPage() {
     <div className="max-w-sm mx-auto px-6 pt-20">
       <p className="font-mono text-xs tracking-widest uppercase text-accent mb-1.5">Welcome back</p>
       <h1 className="font-display text-2xl font-semibold mb-6 mt-0">Log in</h1>
+      {location.state?.message && <p className="text-sm text-accent mb-4">{location.state.message}</p>}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
         <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-ink-soft">
@@ -63,6 +65,12 @@ export default function LoginPage() {
           {submitting ? "Logging in…" : "Log in"}
         </button>
       </form>
+
+      <p className="text-sm text-ink-soft mt-3">
+        <Link to="/password-reset/request" className="text-accent font-semibold hover:underline">
+          Forgot your password?
+        </Link>
+      </p>
 
       <p className="text-sm text-ink-soft mt-5">
         Don't have an account?{" "}
