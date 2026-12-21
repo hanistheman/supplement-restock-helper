@@ -63,11 +63,6 @@ export default function ShelfPage() {
     load();
   };
 
-  const handleUpdateSkippedDays = async (supplementId, skippedDaysCount) => {
-    await api.updateSkippedDays(supplementId, skippedDaysCount);
-    await load();
-  };
-
   const handleServingAdjustment = async (supplementId, adjustment) => {
     await api.addServingAdjustment(supplementId, adjustment);
     await load();
@@ -143,7 +138,6 @@ export default function ShelfPage() {
             onRestock={handleRestock}
             onAddSource={handleAddSource}
             onRemoveSource={handleRemoveSource}
-            onUpdateSkippedDays={handleUpdateSkippedDays}
             onServingAdjustment={handleServingAdjustment}
             isFiltered={supplements.length > 0 && visibleSupplements.length === 0}
           />

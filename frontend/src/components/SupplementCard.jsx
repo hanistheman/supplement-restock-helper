@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import SourceList from "./SourceList";
 import ServingAdjustmentForm from "./ServingAdjustmentForm";
 
@@ -50,7 +50,7 @@ function formatFrequency(doseAmount, frequencyCount, frequencyUnit) {
   return `${dosePart}, ${frequencyCount}x per ${unit}`;
 }
 
-export default function SupplementCard({ supplement, onEdit, onDelete, onRestock, onAddSource, onRemoveSource, onUpdateSkippedDays, onServingAdjustment }) {
+export default function SupplementCard({ supplement, onEdit, onDelete, onRestock, onAddSource, onRemoveSource, onServingAdjustment }) {
   const {
     name,
     notes,
@@ -63,15 +63,8 @@ export default function SupplementCard({ supplement, onEdit, onDelete, onRestock
     frequency_count,
     frequency_unit,
     sources,
-    skipped_days_count = 0,
   } = supplement;
-  const [skippedDays, setSkippedDays] = useState(String(skipped_days_count));
-  const [skipError, setSkipError] = useState("");
   const [adjustmentFormOpen, setAdjustmentFormOpen] = useState(false);
-
-  useEffect(() => {
-    setSkippedDays(String(skipped_days_count));
-  }, [skipped_days_count]);
 
   // The progress bar needs "total days of supply" as a denominator, which
   // isn't returned directly by the API — so it's reconstructed here from
@@ -136,22 +129,6 @@ export default function SupplementCard({ supplement, onEdit, onDelete, onRestock
           onAdd={(source) => onAddSource(supplement.id, source)}
           onRemove={onRemoveSource}
         />
-        <section className="mt-3 border-t border-line pt-3">
-          <p className="text-ink-soft text-xs mb-2 mt-0">Days skipped</p>
-          <form className="flex items-center gap-2 flex-wrap" onSubmit={async (event) => {
-            event.preventDefault();
-            try {
-              setSkipError("");
-              await onUpdateSkippedDays(supplement.id, Number(skippedDays));
-            } catch (error) {
-              setSkipError(error.message);
-            }
-          }}>
-            <input aria-label={`Days skipped for ${name}`} type="number" min="0" step="1" value={skippedDays} onChange={(event) => setSkippedDays(event.target.value)} className="border border-line rounded-md px-2 py-1 text-xs w-20" />
-            <button type="submit" disabled={skippedDays === "" || Number(skippedDays) === skipped_days_count} className="text-accent text-xs font-semibold disabled:opacity-50">Update</button>
-          </form>
-          {skipError && <p role="alert" className="text-critical text-xs mb-0 mt-1">{skipError}</p>}
-        </section>
         <section className="mt-3 border-t border-line pt-3">
           <p className="text-ink-soft text-xs mb-2 mt-0">
             Serving adjustments: {Number(supplement.skipped_servings_count ?? 0)} skipped, {Number(supplement.extra_servings_count ?? 0)} extra consumed
