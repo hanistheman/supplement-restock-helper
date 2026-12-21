@@ -1,6 +1,6 @@
 import SupplementCard from "./SupplementCard";
 
-export default function SupplementList({ supplements, onEdit, onDelete, onRestock, onAddSource, onRemoveSource, onUpdateSkippedDays, isFiltered = false }) {
+export default function SupplementList({ supplements, onEdit, onDelete, onRestock, onAddSource, onRemoveSource, onUpdateSkippedDays, onServingAdjustment, isFiltered = false }) {
   if (supplements.length === 0) {
     return (
       <div className="border border-dashed border-line rounded-xl px-6 py-12 text-center bg-paper">
@@ -28,6 +28,7 @@ export default function SupplementList({ supplements, onEdit, onDelete, onRestoc
           onAddSource={onAddSource}
           onRemoveSource={onRemoveSource}
           onUpdateSkippedDays={onUpdateSkippedDays}
+          onServingAdjustment={onServingAdjustment}
         />
       ))}
     </div>

@@ -150,6 +150,8 @@ export const api = {
     request(`/supplements/${id}`, { method: "PUT", body: JSON.stringify(data) }),
   updateSkippedDays: (id, count) =>
     request(`/supplements/${id}`, { method: "PATCH", body: JSON.stringify({ skipped_days_count: count }) }),
+  addServingAdjustment: (id, adjustment) =>
+    request(`/supplements/${id}/adjustments`, { method: "POST", body: JSON.stringify(adjustment) }),
   remove: (id) => request(`/supplements/${id}`, { method: "DELETE" }),
   restock: (id, newTotalDoses) => {
     const query = newTotalDoses ? `?new_total_doses=${newTotalDoses}` : "";

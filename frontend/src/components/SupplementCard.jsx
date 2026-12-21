@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import SourceList from "./SourceList";
+import ServingAdjustmentForm from "./ServingAdjustmentForm";
 
 const STATUS_LABEL = {
   ok: "On hand",
@@ -49,7 +50,7 @@ function formatFrequency(doseAmount, frequencyCount, frequencyUnit) {
   return `${dosePart}, ${frequencyCount}x per ${unit}`;
 }
 
-export default function SupplementCard({ supplement, onEdit, onDelete, onRestock, onAddSource, onRemoveSource, onUpdateSkippedDays }) {
+export default function SupplementCard({ supplement, onEdit, onDelete, onRestock, onAddSource, onRemoveSource, onUpdateSkippedDays, onServingAdjustment }) {
   const {
     name,
     notes,
@@ -66,6 +67,7 @@ export default function SupplementCard({ supplement, onEdit, onDelete, onRestock
   } = supplement;
   const [skippedDays, setSkippedDays] = useState(String(skipped_days_count));
   const [skipError, setSkipError] = useState("");
+  const [adjustmentFormOpen, setAdjustmentFormOpen] = useState(false);
 
   useEffect(() => {
     setSkippedDays(String(skipped_days_count));
@@ -149,6 +151,25 @@ export default function SupplementCard({ supplement, onEdit, onDelete, onRestock
             <button type="submit" disabled={skippedDays === "" || Number(skippedDays) === skipped_days_count} className="text-accent text-xs font-semibold disabled:opacity-50">Update</button>
           </form>
           {skipError && <p role="alert" className="text-critical text-xs mb-0 mt-1">{skipError}</p>}
+        </section>
+        <section className="mt-3 border-t border-line pt-3">
+          <p className="text-ink-soft text-xs mb-2 mt-0">
+            Serving adjustments: {Number(supplement.skipped_servings_count ?? 0)} skipped, {Number(supplement.extra_servings_count ?? 0)} extra consumed
+          </p>
+          {adjustmentFormOpen ? (
+            <ServingAdjustmentForm
+              onSubmit={(adjustment) => onServingAdjustment(supplement.id, adjustment)}
+              onClose={() => setAdjustmentFormOpen(false)}
+            />
+          ) : (
+            <button
+              type="button"
+              className="text-ink-soft text-xs py-0.5 hover:text-accent transition-colors"
+              onClick={() => setAdjustmentFormOpen(true)}
+            >
+              + Add serving adjustment
+            </button>
+          )}
         </section>
       </div>
 

@@ -68,6 +68,11 @@ export default function ShelfPage() {
     await load();
   };
 
+  const handleServingAdjustment = async (supplementId, adjustment) => {
+    await api.addServingAdjustment(supplementId, adjustment);
+    await load();
+  };
+
   // Derived, filtered/sorted view — kept separate from the raw fetched data
   // so search/sort/filter never need to touch the network.
   const visibleSupplements = useMemo(() => {
@@ -139,6 +144,7 @@ export default function ShelfPage() {
             onAddSource={handleAddSource}
             onRemoveSource={handleRemoveSource}
             onUpdateSkippedDays={handleUpdateSkippedDays}
+            onServingAdjustment={handleServingAdjustment}
             isFiltered={supplements.length > 0 && visibleSupplements.length === 0}
           />
         </>
