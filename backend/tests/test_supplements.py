@@ -144,3 +144,70 @@ def test_weekly_frequency_computes_correctly(client, auth_headers):
     # 10 doses, 1/week -> 70 days of supply, none elapsed yet (started today).
     assert body["days_remaining"] == 70
     assert body["frequency_unit"] == "week"
+
+
+def test_serving_adjustments_change_effective_supply(client, auth_headers):
+    from datetime import date
+
+    headers = auth_headers()
+    res = client.post(
+        "/supplements",
+        headers=headers,
+        json={
+            "name": "Ghost Energy",
+            "start_date": date.today().isoformat(),
+            "total_doses": 10,
+            "dose_amount": 1,
+            "frequency_count": 1,
+            "frequency_unit": "week",
+        },
+    )
+    supplement = res.json()
+    assert supplement["days_remaining"] == 70
+
+    extra = client.post(
+        f"/supplements/{supplement['id']}/adjustments",
+        headers=headers,
+        json={"amount": 1, "type": "extra_consumption"},
+    )
+    assert extra.status_code == 200
+    assert extra.json()["extra_servings_count"] == 1
+    assert extra.json()["days_remaining"] == 63
+
+    skipped = client.post(
+        f"/supplements/{supplement['id']}/adjustments",
+        headers=headers,
+        json={"amount": 1, "type": "skipped"},
+    )
+    assert skipped.status_code == 200
+    assert skipped.json()["skipped_servings_count"] == 1
+    assert skipped.json()["days_remaining"] == 70
+
+
+def test_restock_clears_serving_adjustments(client, auth_headers):
+    headers = auth_headers()
+    supplement = _create_supplement(client, headers)
+    client.post(
+        f"/supplements/{supplement['id']}/adjustments",
+        headers=headers,
+        json={"amount": 2, "type": "skipped"},
+    )
+    client.post(
+        f"/supplements/{supplement['id']}/adjustments",
+        headers=headers,
+        json={"amount": 3, "type": "extra_consumption"},
+    )
+
+    res = client.post(f"/supplements/{supplement['id']}/restock", headers=headers)
+    assert res.status_code == 200
+    assert res.json()["skipped_servings_count"] == 0
+    assert res.json()["extra_servings_count"] == 0
+
+
+def test_adjustment_rejects_invalid_amount_and_type(client, auth_headers):
+    headers = auth_headers()
+    supplement = _create_supplement(client, headers)
+    url = f"/supplements/{supplement['id']}/adjustments"
+
+    assert client.post(url, headers=headers, json={"amount": 0, "type": "skipped"}).status_code == 400
+    assert client.post(url, headers=headers, json={"amount": 1, "type": "unknown"}).status_code == 400

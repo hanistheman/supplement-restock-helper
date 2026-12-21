@@ -17,7 +17,7 @@ from rest_framework.views import APIView, exception_handler as drf_exception_han
 from jose import jwt
 
 from .models import PasswordResetToken, RefreshToken, Source, Supplement, User
-from .serializers import LoginSerializer, PasswordResetSerializer, RegisterSerializer, SourceSerializer, SupplementSerializer, UserSerializer
+from .serializers import LoginSerializer, PasswordResetSerializer, RegisterSerializer, ServingAdjustmentSerializer, SourceSerializer, SupplementSerializer, UserSerializer
 from .services import run_low_stock_check
 
 logger = logging.getLogger(__name__)
@@ -284,7 +284,25 @@ class RestockView(APIView):
             supplement.total_doses = total
         supplement.start_date = date.today()
         supplement.skipped_days_count = 0
+        supplement.skipped_servings_count = 0
+        supplement.extra_servings_count = 0
         supplement.save()
+        return Response(SupplementSerializer(supplement, context={"request": request}).data)
+
+
+class ServingAdjustmentView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, supplement_id):
+        supplement = owned_supplement_or_404(supplement_id, request.user)
+        serializer = ServingAdjustmentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        adjustment = serializer.validated_data
+        if adjustment["type"] == "skipped":
+            supplement.skipped_servings_count += adjustment["amount"]
+        else:
+            supplement.extra_servings_count += adjustment["amount"]
+        supplement.save(update_fields=["skipped_servings_count", "extra_servings_count"])
         return Response(SupplementSerializer(supplement, context={"request": request}).data)
 
 

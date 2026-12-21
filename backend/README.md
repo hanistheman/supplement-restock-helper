@@ -41,8 +41,10 @@ Copy `.env.example` to `.env`. `SECRET_KEY` signs the 15-minute access tokens; r
 
 Auth endpoints: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me`, and `PATCH /auth/me/notifications`. Password recovery uses `POST /auth/password-reset/request` with `{ "email": "..." }`, followed by `POST /auth/password-reset` with `{ "token": "...", "password": "..." }`. Reset tokens expire after one hour and can be used once. A successful reset revokes all refresh tokens for that account. Reset requests return the same response whether or not the email is registered.
 
-Supplement endpoints: `GET/POST /supplements`, `GET/PUT/DELETE /supplements/{id}`, `POST /supplements/{id}/restock`, `POST /supplements/{id}/sources`, `DELETE /sources/{id}`, plus scheduler-only `POST /notifications/run`.
+Supplement endpoints: `GET/POST /supplements`, `GET/PUT/DELETE /supplements/{id}`, `POST /supplements/{id}/restock`, `POST /supplements/{id}/adjustments`, `POST /supplements/{id}/sources`, `DELETE /sources/{id}`, plus scheduler-only `POST /notifications/run`.
 
 Set `skipped_days_count` when creating or updating a supplement. It is a non-negative integer representing the number of days skipped and directly extends the projected supply by that many days. Restocking resets it to zero.
+
+Add a cumulative serving adjustment with `POST /supplements/{id}/adjustments` and a JSON body such as `{ "amount": 1, "type": "extra_consumption" }`. The type can be `extra_consumption` or `skipped`; amounts must be positive. Extra servings are subtracted from the container's total doses before projection, while skipped servings are added. Both counters reset when the supplement is restocked and are returned as `extra_servings_count` and `skipped_servings_count`.
 
 Login accepts the existing form-encoded `username`/`password` contract (email is used as username). Auth register/login are limited to five requests per minute per IP using Django's local memory cache; for multiple workers, configure a shared Django cache backend.

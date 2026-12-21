@@ -11,6 +11,7 @@ urlpatterns = [
     path("supplements", views.SupplementListView.as_view()),
     path("supplements/<int:supplement_id>", views.SupplementDetailView.as_view()),
     path("supplements/<int:supplement_id>/restock", views.RestockView.as_view()),
+    path("supplements/<int:supplement_id>/adjustments", views.ServingAdjustmentView.as_view()),
     path("supplements/<int:supplement_id>/sources", views.SourceListView.as_view()),
     path("sources/<int:source_id>", views.SourceDetailView.as_view()),
 ]

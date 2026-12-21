@@ -29,6 +29,11 @@ class SourceSerializer(serializers.ModelSerializer):
         fields = ["id", "name", "url"]
 
 
+class ServingAdjustmentSerializer(serializers.Serializer):
+    amount = serializers.FloatField(min_value=0.01)
+    type = serializers.ChoiceField(choices=("skipped", "extra_consumption"))
+
+
 class SupplementSerializer(serializers.ModelSerializer):
     sources = SourceSerializer(many=True, required=False)
     days_remaining = serializers.SerializerMethodField()
@@ -38,8 +43,9 @@ class SupplementSerializer(serializers.ModelSerializer):
     class Meta:
         model = Supplement
         fields = ["id", "name", "price", "start_date", "total_doses", "dose_amount", "frequency_count",
-                  "frequency_unit", "notes", "skipped_days_count", "days_remaining", "restock_date", "status", "sources"]
-        read_only_fields = ["id", "days_remaining", "restock_date", "status"]
+                  "frequency_unit", "notes", "skipped_days_count", "skipped_servings_count", "extra_servings_count",
+                  "days_remaining", "restock_date", "status", "sources"]
+        read_only_fields = ["id", "skipped_servings_count", "extra_servings_count", "days_remaining", "restock_date", "status"]
 
     def validate_frequency_unit(self, value):
         if value not in {"day", "week", "month", "year"}:
@@ -67,13 +73,13 @@ class SupplementSerializer(serializers.ModelSerializer):
     def get_days_remaining(self, obj):
         from logic import days_remaining, doses_per_day_from_frequency
         per_day = doses_per_day_from_frequency(obj.dose_amount, obj.frequency_count, obj.frequency_unit)
-        return days_remaining(obj.start_date, obj.total_doses, per_day) + obj.skipped_days_count
+        return days_remaining(obj.start_date, obj.effective_total_doses, per_day) + obj.skipped_days_count
 
     def get_restock_date(self, obj):
         from datetime import timedelta
         from logic import doses_per_day_from_frequency, restock_date
         per_day = doses_per_day_from_frequency(obj.dose_amount, obj.frequency_count, obj.frequency_unit)
-        return restock_date(obj.start_date, obj.total_doses, per_day) + timedelta(days=obj.skipped_days_count)
+        return restock_date(obj.start_date, obj.effective_total_doses, per_day) + timedelta(days=obj.skipped_days_count)
 
     def get_status(self, obj):
         from logic import status_for

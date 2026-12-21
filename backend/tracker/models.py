@@ -45,6 +45,14 @@ class Supplement(models.Model):
     frequency_unit = models.CharField(max_length=10, default="day")
     notes = models.TextField(null=True, blank=True)
     skipped_days_count = models.PositiveIntegerField(default=0)
+
+    skipped_servings_count = models.FloatField(default=0)
+    extra_servings_count = models.FloatField(default=0)
+
+    @property
+    def effective_total_doses(self):
+        return self.total_doses + self.skipped_servings_count - self.extra_servings_count
+
     class Meta:
         db_table = "supplements"
 

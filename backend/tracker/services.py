@@ -15,7 +15,7 @@ def get_low_stock_supplements(user):
     items = []
     for item in user.supplements.all():
         per_day = doses_per_day_from_frequency(item.dose_amount, item.frequency_count, item.frequency_unit)
-        remaining = days_remaining(item.start_date, item.total_doses, per_day) + item.skipped_days_count
+        remaining = days_remaining(item.start_date, item.effective_total_doses, per_day) + item.skipped_days_count
         state = status_for(remaining)
         if state in NOTIFY_STATUSES:
             items.append({"name": item.name, "days_remaining": remaining, "status": state})
