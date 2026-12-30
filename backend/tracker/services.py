@@ -5,7 +5,9 @@ from django.conf import settings
 from django.core.mail import send_mail
 
 from logic import days_remaining, doses_per_day_from_frequency, status_for
-from .models import User
+from django.db.models import Prefetch
+
+from .models import Supplement, User
 
 logger = logging.getLogger(__name__)
 NOTIFY_STATUSES = {"low", "critical", "overdue"}
@@ -39,13 +41,23 @@ def run_low_stock_check(request_id=None):
     users_with_alerts = 0
     items_queued = 0
     failures = 0
-    users = User.objects.filter(notifications_enabled=True).prefetch_related("supplements")
+    users = (
+        User.objects.filter(notifications_enabled=True)
+        .only("id", "email")
+        .prefetch_related(
+            Prefetch(
+                "supplements",
+                queryset=Supplement.objects.defer("notes", "price"),
+            )
+        )
+    )
     logger.info(
         "low_stock_check_started",
-        extra={"event": "low_stock_check_started", "run_id": run_id, "request_id": request_id,
-               "users_to_check": users.count()},
+        extra={"event": "low_stock_check_started", "run_id": run_id, "request_id": request_id},
     )
-    for user in users:
+    # Chunking keeps the prefetched user and supplement objects bounded in
+    # memory during large scheduled notification runs.
+    for user in users.iterator(chunk_size=200):
         checked += 1
         items = get_low_stock_supplements(user)
         if not items:

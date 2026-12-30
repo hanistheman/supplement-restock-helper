@@ -310,11 +310,13 @@ class SourceListView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, supplement_id):
-        supplement = owned_supplement_or_404(supplement_id, request.user)
+        try:
+            supplement = Supplement.objects.get(id=supplement_id, user=request.user)
+        except Supplement.DoesNotExist:
+            raise NotFound(f"Supplement {supplement_id} not found")
         serializer = SourceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(supplement=supplement)
-        supplement = owned_supplement_or_404(supplement_id, request.user)
         return Response(SupplementSerializer(supplement, context={"request": request}).data, status=status.HTTP_201_CREATED)
 
 
