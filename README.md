@@ -101,3 +101,4 @@ Each user has their own private set of supplements — sign up, log in, and only
 - [ ] Host project on AWS to ensure data persistence and stability on the cloud
 - [ ] Add roles like admin and users for effective system administration
 - [ ] Implement localization to provide personalized tax/shipping calculations for users
+- [ ] Add caching through Redis and consider other ways to prevent load-based app crashes & slowdowns
